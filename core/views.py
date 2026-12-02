@@ -4226,6 +4226,17 @@ def courier_management(request):
             'courier_personal','courier_company','courier').all().filter(status='Active').values(
             'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','store__name','type','mail','phone_number').annotate(
             total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount'))
+    total_amount = Courier.objects.filter(courier__status='Out for Delivery').values('id','courier__sale__net_amount','courier__status').annotate(total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount', default=Decimal("0.00"),
+            output_field=DecimalField(max_digits=10, decimal_places=2)))
+    for item in items:
+        for total in total_amount:
+            if item['id'] == total['id']:
+                item['total_package'] = total['total_package']
+                item['total_amount'] = total['total_amount']
+            else:
+                item['total_package'] = 0
+                item['total_amount'] = 0
+    
     if request.method == 'POST':
         form = CourierForm(request.POST, request.FILES)
         form_personal = CourierPersonalForm(request.POST)  
@@ -4277,12 +4288,21 @@ def courier_management_search(request):
             sort_method = '-'
         else:
             sort_method = ''       
-        items = list(Courier.objects.select_related(
-            'courier_personal','courier_company','courier').all().values(
-            'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','store__name','type','mail','phone_number').annotate(
-            total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount')).filter(status='Active').annotate(full_name=Concat('courier_personal__first_name', Value(' '), 'courier_personal__last_name')).filter(Q(full_name__icontains=search_text) | Q(courier_company__name__icontains=search_text) | Q(id__icontains=search_text)).order_by(f'{sort_method}{sortby}'))
-        
-    return JsonResponse(items, safe=False)
+        items = Courier.objects.select_related(
+                    'courier_personal','courier_company','courier').all().filter(status='Active').values(
+                    'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','store__name','type','mail','phone_number').annotate(full_name=Concat('courier_personal__first_name', Value(' '), 'courier_personal__last_name'),
+                    total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount')).filter(Q(full_name__icontains=search_text) | Q(courier_company__name__icontains=search_text) | Q(id__icontains=search_text)).order_by(f'{sort_method}{sortby}')
+        total_amount = Courier.objects.filter(courier__status='Out for Delivery').values('id','courier__sale__net_amount','courier__status').annotate(total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount', default=Decimal("0.00"),
+                output_field=DecimalField(max_digits=10, decimal_places=2)))
+        for item in items:
+            for total in total_amount:
+                if item['id'] == total['id']:
+                    item['total_package'] = total['total_package']
+                    item['total_amount'] = total['total_amount']
+                else:
+                    item['total_package'] = 0
+                    item['total_amount'] = 0
+    return JsonResponse(list(items), safe=False)
 
 @in_groups('manager','superadmin')
 def courier_management_sort(request):
@@ -4293,12 +4313,22 @@ def courier_management_sort(request):
             sort_method = '-'
         else:
             sort_method = ''
-        items = list(Courier.objects.select_related(
+        items = Courier.objects.select_related(
             'courier_personal','courier_company','courier').all().values(
             'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','store__name','type','mail','phone_number').annotate(
-            total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount')).filter(status='Active').order_by(f'{sort_method}{sortby}'))
-
-    return JsonResponse(items, safe=False)
+            total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount')).filter(status='Active').order_by(f'{sort_method}{sortby}')
+        total_amount = Courier.objects.filter(courier__status='Out for Delivery').values('id','courier__sale__net_amount','courier__status').annotate(total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount', default=Decimal("0.00"),
+                        output_field=DecimalField(max_digits=10, decimal_places=2)))
+        for item in items:
+            for total in total_amount:
+                if item['id'] == total['id']:
+                    item['total_package'] = total['total_package']
+                    item['total_amount'] = total['total_amount']
+                else:
+                    item['total_package'] = 0
+                    item['total_amount'] = 0
+    
+    return JsonResponse(list(items), safe=False)
 
 @in_groups('manager','superadmin')
 def courier_management_get(request):
