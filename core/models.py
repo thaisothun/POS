@@ -688,7 +688,7 @@ class CourierCompany(models.Model):
 
 class Delivery(models.Model):
     tracking_number = models.CharField(
-        max_length=14,
+        max_length=50,
         default=generate_dashed_short_uuid, 
         editable=False, 
         unique=True,
