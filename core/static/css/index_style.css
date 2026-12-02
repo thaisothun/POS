@@ -57,6 +57,8 @@ body input:hover{
     top: 0;
     left: 0;
     z-index: 9999;
+    overflow-y: clip;
+    overflow-x: visible;
 }
 
 .sidebar-container.close{
@@ -196,6 +198,17 @@ body input:hover{
     height: auto;
 }
 
+
+.sidebar-container .sidebar .delivery{
+    height: 0px;
+    overflow: hidden;
+    transition: 0.5s ease-in-out;
+}
+
+.sidebar-container .sidebar .delivery.active{
+    height: auto;
+}
+
 #inventory {
     padding-left: 4.25rem;
 }
@@ -228,6 +241,15 @@ body input:hover{
 }
 
 #people a{
+    padding: 0.75rem;
+    height: 50px;
+}
+
+#delivery{
+    padding-left: 4.25rem;
+}
+
+#delivery a{
     padding: 0.75rem;
     height: 50px;
 }

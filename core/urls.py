@@ -167,6 +167,13 @@ urlpatterns = [
     path('report_management/generate-report/inventory-status/', views.report_management_inventory_status, name='report_management_inventory_status'),
     path('report_management/generate-report/inventory-status/generate/', views.report_management_inventory_status_generate, name='report_management_inventory_generate'),
     path('report_management/generate-report/inventory-status/excel/', views.report_management_inventory_status_excel, name='report_management_inventory_excel'),
+    path('report_management/generate-report/delivery-by-courier/', views.report_management_delivery_by_courier, name='report_management_delivery_by_courier'),
+    path('report_management/generate-report/delivery-by-courier/store-courier/<str:id>/', views.report_management_delivery_by_courier_get_store_courier, name='report_management_delivery_by_courier_get_store_courier'),    
+    path('report_management/generate-report/delivery-by-courier/generate/', views.report_management_delivery_by_courier_generate, name='report_management_delivery_by_courier_generate'),
+    path('report_management/generate-report/delivery-by-courier/excel/', views.report_management_delivery_by_courier_excel, name='report_management_delivery_by_courier_excel'),
+        
+    
+    
     path('report_management/generate-report/people-customer/', views.report_management_customer, name='report_management_customer'),
     path('report_management/generate-report/people-customer/generate/', views.report_management_customer_generate, name='report_management_customer_generate'),
     path('report_management/generate-report/people-customer/excel/', views.report_management_customer_excel, name='report_management_customer_excel'),
@@ -197,4 +204,28 @@ urlpatterns = [
     path('store-management/sort/', views.store_management_sort, name='store_management_sort'),
     path('store-management/search/', views.store_management_search, name='store_management_search'),
     path('keep-session/', views.keep_session, name='keep_seeion'),
+    path('delivery-management/', views.courier_management, name='courier_management'),
+    path('delivery-management/search/', views.courier_management_search, name='courier_management_search'),
+    path('delivery-management/sort/', views.courier_management_sort, name='courier_management_sort'),
+    path('delivery-management/get/', views.courier_management_get, name='courier_management_get'),
+    path('delivery-management/modify/<str:product_id>/', views.courier_management_modify, name='courier_management_modify'),
+    path('delivery-management/deactivate/<str:product_id>/', views.courier_management_deactivate, name='courier_management_deactivate'),
+    path('delivery-assignment/deactivate/list/', views.courier_management_deactivate_list, name='courier_management_deactivate_list'),
+    path('delivery-assignment/deactivate/list/sort/', views.courier_management_deactivate_list_sort, name='courier_management_deactivate_list_sort'),
+    path('delivery-assignment/deactivate/list/search/', views.courier_management_deactivate_list_search, name='courier_management_deactivate_list_search'),    
+    path('delivery-assignment/deactivate/list/activate/<str:id>/', views.courier_management_activate, name='courier_management_activate'),
+    path('delivery-assignment/', views.delivery_assignment, name='delivery_assignment'),
+    path('delivery-assignment/get-courier/<str:id>/', views.delivery_assignment_get_courier, name='delivery_assignment_get_courier'),
+    path('delivery-assignment/assign-delivery/', views.delivery_assignment_assign_delivery, name='delivery_assignment_assign_delivery'),
+    path('delivery-assignment/assign-delivery/remove/<str:id>/', views.delivery_assignment_assign_delivery_remove, name='delivery_assignment_assign_delivery_remove'),
+    path('delivery-assignment/tracking-list/', views.tracking_list, name='tracking_list'),
+    path('delivery-assignment/tracking-list/filter-date/', views.tracking_list_filter_date, name='tracking_list_filter_date'),
+    path('delivery-assignment/tracking-list/search/', views.tracking_list_search, name='tracking_list_search'),
+    path('delivery-assignment/tracking-list/filter/', views.tracking_list_sort, name='tracking_list_sort'),
+    path('delivery-assignment/tracking-list/filter/status/', views.tracking_list_filter_status, name='tracking_list_filter_status'),
+    path('delivery-assignment/reconciliation/', views.delivery_reconciliation, name='delivery_reconciliation'),
+    path('delivery-assignment/reconciliation/get-courier/<str:id>/', views.delivery_reconciliation_get_courier, name='delivery_reconciliation_get_courier'),
+    path('delivery-assignment/reconciliation/update-sale/', views.delivery_reconciliation_update_sale, name='delivery_reconciliation_update_sale'),
+                
+        
 ]   

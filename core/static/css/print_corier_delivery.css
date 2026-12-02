@@ -1,0 +1,62 @@
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #courier_print{
+        background-color: white;
+    }
+
+    #courier_print, #courier_print *{
+        visibility: visible;
+    }
+
+    #courier_print{
+        position: fixed;
+        top: 0;
+        left: 0;
+        background-color: white;
+        width: 100%;
+        padding: 70px;
+    }
+
+    #courier_print table{
+    width: 95%;
+    margin: 0.5rem auto;
+    font-size: 1rem;
+    border-collapse: collapse;
+    color: black;
+    }
+
+    #courier_print table thead tr th {
+        background-color: var(--accent-color);
+        color: black;
+        font-weight: 600;
+        padding: 0.30rem 0.25rem;    
+    }
+
+    #courier_print th {
+        vertical-align: top;
+    }
+
+    #courier_print tr {
+        vertical-align: top;
+    }
+
+
+    #courier_print table th {
+    position: sticky;
+    top: 0;
+    }
+
+    #courier_print table tbody{
+        border-bottom: 1px solid black;
+    }
+
+    #courier_print table tbody td{
+        padding: 0.30rem 0.25rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.589);
+        text-transform: capitalize;
+    }
+    
+}

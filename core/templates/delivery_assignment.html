@@ -1,0 +1,147 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block css %}
+<link rel=stylesheet href="{% static 'css/index_style.css' %}" fetchpriority=high>
+<link rel=stylesheet href="{% static 'css/item_management_style.css' %}" fetchpriority=high>
+<link rel=stylesheet href="{% static 'css/print_corier_delivery.css' %}" fetchpriority=high>
+
+{% endblock %}
+
+{% block title %}
+<title>Item Management</title>
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>{% now "jS F Y H:i" %}</h1>
+    <img src="{% static 'img/delivery_management_cover.png' %}" alt="inventory_management_cover">
+</div>
+<form id="assign_delivery" method="POST">
+<div class="search_fliter">
+    <div>
+    <span style="margin-right: 10px;" id="courier_select">{{form.courier}}</span>
+    <span id="courier_sale">{{form.sale}}</span>
+    </div>
+    <div>
+        <button action="submit" style="all:unset; cursor: pointer; background-color: var(--accent-color); padding: 5px 15px; border-radius: 5px; color: whitesmoke;" id="add"><svg xmlns="http://www.w3.org/2000/svg" height="40px" viewBox="0 -960 960 960" width="40px" fill="#FFFFFF"><path d="M723.33-160v-130h-130v-66.67h130v-130H790v130h130V-290H790v130h-66.67Zm-616.66 40q-27 0-46.84-19.83Q40-159.67 40-186.67v-596.66q0-27 19.83-46.84Q79.67-850 106.67-850h596.66q27 0 46.84 19.83Q770-810.33 770-783.33v230h-66.67V-650H106.67v463.33h550V-120h-550Zm0-596.67h596.66v-66.66H106.67v66.66Zm0 0v-66.66 66.66Z"/></svg> Assign</button>
+        <a href="javascript:void(0)" onclick="print_courier()" style="all:unset; display: inline-block; cursor: pointer; background-color: var(--accent-color); padding: 5px 15px; border-radius: 5px; color: whitesmoke;" id="add"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" height="40px" width="40px" fill="#FFFFFF"><path d="M27.17,13.11V7.78H12.83v5.33H10.06V5H29.94v8.11H27.17ZM6.11,15.89q0,0 0.53,0t1.31,0H32.06q0.78,0 1.31,0t0.53,0H29.94H10.06H6.11Zm24.42,4.03q0.57,0 0.98-0.41t0.41-0.98t-0.41-0.98t-0.98-0.41t-0.98,0.41t-0.41,0.98t0.41,0.98t0.98,0.41ZM27.17,32.22V24.67H12.83v7.56H27.17ZM29.94,35H10.06V27.89H3.33V17.72q0-1.96 1.33-3.29t3.28-1.33H32.06q1.96,0 3.29,1.33t1.33,3.29V27.89H29.94V35Zm3.94-9.89V17.72q0-0.79-0.53-1.31t-1.31-0.52H7.94q-0.78,0-1.31,0.53T6.11,17.72v7.39h3.94V21.89H29.94v3.22h3.94Z"/></svg> Print </a>
+    </div>   
+</div>
+</form>
+<div style="width: 600px; height: 120px; padding: 10px; background-color: whitesmoke; margin-left: auto; display: grid; grid-template-columns: 30% 1fr;">
+    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 2px solid black ;">
+        <img style="width: 100px; height: 100px;" id="courier_profile_photo" src="{% static 'img/no_image_courier.png' %}" alt="courier profile photo">
+    </div>
+    <div>
+        <p style="text-align: center; font-size: 1.2rem; text-transform: capitalize;" id="courier_name"></p>
+        <p style="text-align: center; font-size: 0.8rem;" id="courier_phone_number"></p>
+        <p style="text-align: center; font-size: 0.8rem;" id="courier_mail"></p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; align-items: end; text-align: center; height: 30px;">
+            <p id="courier_package" style="border-right: 2px solid black;"></p>
+            <p id="courier_amount"></p>
+        </div> 
+    </div>
+</div>
+<div class="table" style="height: 56vh;">
+    <table>
+        <thead>
+        <tr>
+        <th>PICKED UP DATE</th>
+        <th>TRACKING NUMBER</th>
+        <th>STORE</th>
+        <th>SALE INVOICE</th>
+        <th>AMOUNT</th>
+        <th>RECIPIENT NAME</th>
+        <th>RECIPIENT PHONE NUMBER</th>
+        <th>RECIPIENT ADDRESS</th>
+        <th>DELIVERY STATUS</th>
+        <th>DELIVERY DATE</th>
+        <th>ACTION</th>
+        </tr>
+    </thead>
+        <tbody id="table_content">
+        
+        </tbody>
+    </table>
+</div>
+
+<div class="wrapper_delete_item" id="wrapper_delete_item">    
+    <div class="delete_item" style="width: 320px;">
+        <form id="form_deactivate">
+            {% csrf_token %}
+        <h3>Deactivate Courier</h3>
+        <div>
+        <p>The sale invoice number <span style="color: brown;" id="product_id"></span> will be removed from the courier.</p>
+        <input type="hidden" name="product_id" id="product_id_value">
+        </div>
+        <div class="button_submit"><span id="button_cancel_delete_item" onclick="show_div('wrapper_delete_item')"> Cancel</span><button id="button_submit_delete_item"> Submit </button></div>  
+        </form>
+    </div>
+</div>
+
+<div class="courier_print" id="courier_print">
+    <h3 style="text-align: end; font-size: 2rem;" id="store_name"></h3>
+    <h3>Courier Daily Report</h3>
+    <p style="text-align: end;" id="report_date"> as at </p>
+    <div style="width: 600px; height: 120px; border: 1px solid black; margin-top: 10px; padding: 10px; background-color: whitesmoke; margin-left: auto; display: grid; grid-template-columns: 30% 1fr;">
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 2px solid black ;">
+            <img style="width: 100px; height: 100px;" id="print_courier_profile_photo" src="{% static 'img/no_image_courier.png' %}" alt="courier profile photo">
+        </div>
+        <div>
+            <p style="text-align: center; font-size: 1.2rem; text-transform: capitalize;" id="print_courier_name"></p>
+            <p style="text-align: center; font-size: 0.8rem;" id="print_courier_phone_number"></p>
+            <p style="text-align: center; font-size: 0.8rem;" id="print_courier_mail"></p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; align-items: end; text-align: center; height: 30px;">
+                <p id="print_courier_package" style="border-right: 2px solid black;"></p>
+                <p id="print_courier_amount"></p>
+            </div> 
+        </div>
+    </div>
+    <div class="table" style="height: auto; border: 1px solid black;">
+    <table>
+        <thead>
+        <tr>
+        <th>PICKED UP DATE</th>
+        <th>TRACKING NUMBER</th>
+        <th>STORE</th>
+        <th>SALE INVOICE</th>
+        <th>AMOUNT</th>
+        <th>RECIPIENT NAME</th>
+        <th>RECIPIENT PHONE NUMBER</th>
+        <th>RECIPIENT ADDRESS</th>
+        <th>DELIVERY STATUS</th>
+        <th>DELIVERY DATE</th>
+        <th>REMARKS</th>
+        </tr>
+    </thead>
+        <tbody id="print_table_content">
+        
+        </tbody>
+    </table>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; justify-content: center; align-items: center;">
+        <div>
+            <p id="date">Date : </p>
+            <br>
+            <br>
+            <br>
+            <br>
+            <p>Approved by : </p>
+        </div>
+        <div>
+            <p>Date : </p>
+            <br>
+            <br>
+            <br>
+            <br>
+            <p>Received by : </p>
+        </div>
+    </div>
+
+</div>
+
+<script defer src="{% static 'js/show_div.js' %}"></script>
+<script defer src="{% static 'js/delivery_assignment.js' %}"></script>
+
+{% endblock %}

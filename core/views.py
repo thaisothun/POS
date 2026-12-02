@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
-from .models import Inventory, Category, Unit, Customer, PromotionCode, Sale, SaleItem, Store, Purcase, PurchaseItem, Supplier, ExpanseItem, ExpanseCategory, PromotionCodeUsage, InventoryAdjustment, UserProfile
-from .forms import InventoryForm, CategoryForm, UnitForm, CustomerForm, InventoryAdjustmentForm, SaleForm, SupplierForm, PurchaseForm, ExpanseForm, ExpanseCategoryForm, PromotionCodeForm, UserForm, UserProfileForm, UserUpdateForm, LoginForm, StoreForm, CustomPasswordChangeForm
+from .models import Inventory, Category, Unit, Customer, PromotionCode, Sale, SaleItem, Store, Purcase, PurchaseItem, Supplier, ExpanseItem, ExpanseCategory, PromotionCodeUsage, InventoryAdjustment, UserProfile, Courier, Delivery, CourierCompany, CourierPersonal
+from .forms import InventoryForm, CategoryForm, UnitForm, CustomerForm, InventoryAdjustmentForm, SaleForm, SupplierForm, PurchaseForm, ExpanseForm, ExpanseCategoryForm, PromotionCodeForm, UserForm, UserProfileForm, UserUpdateForm, LoginForm, StoreForm, CustomPasswordChangeForm, CourierForm, CourierPersonalForm, CourierCompanyForm, DeliveryForm
 from django.http import JsonResponse
 import json
 from django.db.models import Q
@@ -13,8 +13,9 @@ from django.db.models import Value
 from django.db.models.functions import Concat
 from django.utils import timezone
 from datetime import date
-from django.db.models import Sum
+from django.db.models import Sum, Count, DecimalField
 from datetime import timedelta
+from django.db.models.functions import Coalesce
 from django.db.models import Value
 from django.db.models import F
 import calendar
@@ -666,7 +667,7 @@ def deactivate_customer_list(request):
         form = CategoryForm(request.POST, request.FILES)
         if form.is_valid():            
             form.save()
-            messages.success(request,'customer was created sucessfully.')
+            messages.success(request,'customer was activated sucessfully.')
             return redirect ('customer_management')
     else:
         form = CustomerForm()     
@@ -866,13 +867,13 @@ def sale_transaction_print_receipt(request):
         data = json.loads(request.body)
         id = data.get('id')
         if (id):
-            sale_id = list(Sale.objects.values('id','store__name','store__address','store__logo','invoice_number','transaction_date','customer__first_name','customer__last_name','customer__address','customer__phone_number1','total_amount','discount','promotion_code__amount_discount','net_amount','payment_method','instruction').filter(id=id))
+            sale_id = list(Sale.objects.values('id','store__name','barcode_inv_image','store__address','store__logo','invoice_number','transaction_date','customer__first_name','customer__last_name','customer__address','customer__phone_number1','total_amount','discount','promotion_code__amount_discount','net_amount','payment_method','instruction').filter(id=id))
             sale_item = list(SaleItem.objects.values('item__name','quantity','unit_price','total_price').filter(sale=id))
         else:
             last_record = Sale.objects.last()
-            sale_id = list(Sale.objects.values('id','store__name','store__address','store__logo','invoice_number','transaction_date','customer__first_name','customer__last_name','customer__address','customer__phone_number1','total_amount','discount','promotion_code__amount_discount','net_amount','payment_method','instruction').filter(id=last_record.id))
+            sale_id = list(Sale.objects.values('id','store__name','barcode_inv_image','store__address','store__logo','invoice_number','transaction_date','customer__first_name','customer__last_name','customer__address','customer__phone_number1','total_amount','discount','promotion_code__amount_discount','net_amount','payment_method','instruction').filter(id=last_record.id))
             sale_item = list(SaleItem.objects.values('item__name','quantity','unit_price','total_price').filter(sale=last_record.id))
-    
+        
     return JsonResponse(data={'sale_id' : sale_id, 'sale_item' : sale_item}, safe=False) 
 
 def sale_transaction_search_customer(request):
@@ -1022,7 +1023,7 @@ def sale_transaction_save(request):
         invoice_number_id = data.get('invoice_number_id')
         invoice_number = data.get('invoice_number')
         sale_ids = [item['item_id'] for item in cart]
-        print(sale_ids)
+        
         with transaction.atomic():     
             try:
                 remove_sale = SaleItem.objects.filter(sale=invoice_number_id).exclude(item__in=sale_ids)
@@ -1498,7 +1499,7 @@ def purchase_transaction(request):
     form1 = SupplierForm()
     form.fields['store'].initial = user.userprofile.store
     form1.fields['store'].initial = user.userprofile.store
-    print(user.userprofile.store)
+   
     context = {
         'category_item' : category_item,
         'items' : items,
@@ -1543,11 +1544,11 @@ def purchase_transaction_print_receipt(request):
         data = json.loads(request.body)
         id = data.get('id')
         if (id):
-            sale_id = list(Purcase.objects.values('id','store__name','store__address','store__logo', 'invoice_number','transaction_date','customer__first_name','customer__last_name','customer__address','customer__phone_number1','total_amount','discount','promotion_code__amount_discount','net_amount','payment_method','instruction').filter(id=id))
+            sale_id = list(Purcase.objects.values('id','store__name','barcode_inv_image','store__address','store__logo', 'invoice_number','transaction_date','customer__first_name','customer__last_name','customer__address','customer__phone_number1','total_amount','discount','promotion_code__amount_discount','net_amount','payment_method','instruction').filter(id=id))
             sale_item = list(PurchaseItem.objects.values('item__name','quantity','unit_price','total_price').filter(purchase=id))
         else:
             last_record = Purcase.objects.last()
-            sale_id = list(Purcase.objects.values('id','store__name','store__address','store__logo','invoice_number','transaction_date','customer__first_name','customer__last_name','customer__address','customer__phone_number1','total_amount','discount','promotion_code__amount_discount','net_amount','payment_method','instruction').filter(id=last_record.id))
+            sale_id = list(Purcase.objects.values('id','store__name','barcode_inv_image','store__address','store__logo','invoice_number','transaction_date','customer__first_name','customer__last_name','customer__address','customer__phone_number1','total_amount','discount','promotion_code__amount_discount','net_amount','payment_method','instruction').filter(id=last_record.id))
             sale_item = list(PurchaseItem.objects.values('item__name','quantity','unit_price','total_price').filter(purchase=last_record.id))
     return JsonResponse(data={'sale_id' : sale_id, 'sale_item' : sale_item}, safe=False) 
 
@@ -3396,6 +3397,110 @@ def report_management_inventory_status_excel(request):
         response['Content-Disposition'] = 'attachment; filename="users.xlsx"'
         return response
 
+def report_management_delivery_by_courier(request):
+    user = User.objects.get(username=request.user.username)
+    form_delivery = DeliveryForm()
+    is_superadmin = False
+    
+    if str(user.userprofile.group).lower() == 'superadmin':
+        form_delivery.fields['store'].queryset = Store.objects.exclude(pk=1)
+        form_delivery.fields['courier'].disabled = True
+        is_superadmin = True
+    
+    context = {
+        'form_delivery' : form_delivery,
+        'is_superadmin' : is_superadmin,
+    }
+
+    return render(request, 'report_management_delivery_by_courier.html', context)
+
+def report_management_delivery_by_courier_get_store_courier(request, id):
+    if request.method == 'POST':
+        store = Store.objects.get(pk=id)
+        courier = Courier.objects.select_related(
+            'courier_personal','courier_company','courier').values(
+            'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','courier_personal__gender','courier_personal__date_of_birth','store__id','type','mail','phone_number','courier_company__establish_date','profile_photo').filter(store__id=store.id)
+        courier_list = []
+        for item in courier:
+            if item['type'] == 'Company':
+                courier_list.append({
+                    'courier_name' : item['courier_company__name'], 
+                    'value': item['id']})
+            if item['type'] == 'Personal':
+                courier_list.append({
+                    'courier_name' : f'{item["courier_personal__first_name"]} {item["courier_personal__last_name"]}',
+                    'value' : item["id"]})
+             
+        return JsonResponse(courier_list, safe=False)
+
+def report_management_delivery_by_courier_generate(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        date_from = date.fromisoformat(data.get('start_date'))
+        date_to = date.fromisoformat(data.get('end_date'))
+        courier = data.get('courier')
+        items = Delivery.objects.all().values(
+                                'picked_up_at','courier__type','courier__courier_personal__first_name','courier__courier_personal__last_name','courier__courier_company__name','tracking_number','sale__store__name','sale__invoice_number','sale__net_amount','sale__customer__address','sale__customer__phone_number1','status','delivered_at').annotate(full_name=Concat(
+                                'sale__customer__first_name', Value(' '), 'sale__customer__last_name')).order_by('picked_up_at').filter(picked_up_at__range = (date_from,date_to)).filter(courier_id=courier)
+        total = items.aggregate(
+                total_package=Count('id'), total_amount=Sum('sale__net_amount'))
+
+        if(not items.exists()):
+            items = {
+                'message' : 'Record not found!'
+            }
+        else:
+            items = list(items)
+        
+        return JsonResponse({'items': items, 'total': total}, safe=False)
+
+def report_management_delivery_by_courier_excel(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        date_to = date.fromisoformat(data.get('end_date'))
+        date_from = date.fromisoformat(data.get('start_date'))   
+        courier = data.get('courier') 
+        wb = Workbook()
+        ws = wb.active
+        ws.title = 'Delivery Report By Courier'
+        ws.merge_cells('A2:K2')
+        ws.merge_cells('A3:K3')
+        ws['A2'].alignment = Alignment(horizontal='center')
+        ws['A3'].alignment = Alignment(horizontal='center')
+        ws['A2'] = 'Delivery Report By Courier'
+        ws['A3'] = f'From {date_from} to {date_to}'
+        ws['A4'] = ''
+        ws.append(['PICKED UP DATE','COURIER','TRACKING NUMBER','STORE','SALE INVOICE','AMOUNT','RECIPIENT NAME','RECIPIENT PHONE NUMBER','RECIPIENT ADDRESS','DELIVERY STATUS','DELIVERY DATE'])    
+        sale_transactions = Delivery.objects.all().values(
+                                'picked_up_at','courier__type','courier__courier_personal__first_name','courier__courier_personal__last_name','courier__courier_company__name','tracking_number','sale__store__name','sale__invoice_number','sale__net_amount','sale__customer__address','sale__customer__phone_number1','status','delivered_at').annotate(full_name=Concat(
+                                'sale__customer__first_name', Value(' '), 'sale__customer__last_name')).order_by('picked_up_at').filter(picked_up_at__range = (date_from,date_to)).filter(courier_id=courier)
+        for sale in sale_transactions:
+            if sale['courier__type'] == 'Company':
+                courier_name = sale['courier__courier_company__name']
+            if sale['courier__type'] == 'Personal':
+                courier_name = f"{sale['courier__courier_personal__first_name']} {sale['courier__courier_personal__last_name']}"
+            ws.append([sale['picked_up_at'].strftime('%Y-%m-%d'), courier_name, sale['tracking_number'], sale['sale__store__name'], sale['sale__invoice_number'], sale['sale__net_amount'], sale['full_name'].capitalize(), sale['sale__customer__phone_number1'], sale['sale__customer__address'], sale['status'], sale['delivered_at'].strftime('%Y-%m-%d') if sale['delivered_at'] else ''])          
+       
+        for col in ws.columns:
+            max_len = 0
+            col_letter = get_column_letter(col[0].column)
+            for cell in col:
+                if cell.value:
+                    max_len = max(max_len, len(str(cell.value)))
+            ws.column_dimensions[col_letter].width = max_len + 3
+        
+        buffer = BytesIO()
+        wb.save(buffer)
+        buffer.seek(0)
+
+        # Return response
+        response = HttpResponse(
+            buffer.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        response['Content-Disposition'] = 'attachment; filename="users.xlsx"'
+        return response
+
 @in_groups('manager','superadmin')
 def report_management_customer(request):
     form = CustomerForm()
@@ -4113,4 +4218,398 @@ def store_management_search(request):
         items = list(Store.objects.values('id','name','code','phone','address','logo','sale_target').filter(Q(name__icontains=search_text) | Q(id__icontains=search_text)).order_by(f'{sort_method}{sortby}'))
         
     return JsonResponse(items, safe=False)
+
+@in_groups('manager','superadmin')
+def courier_management(request):
+    user = User.objects.get(username = request.user)
+    items = Courier.objects.select_related(
+            'courier_personal','courier_company','courier').all().filter(status='Active').values(
+            'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','store__name','type','mail','phone_number').annotate(
+            total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount'))
+    if request.method == 'POST':
+        form = CourierForm(request.POST, request.FILES)
+        form_personal = CourierPersonalForm(request.POST)  
+        form_company = CourierCompanyForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                try:
+                    type = form.cleaned_data['type']
+                    courier = form.save()
+                    if type == 'Personal':
+                        if form_personal.is_valid():
+                            personal = form_personal.save(commit=False)
+                            personal.courier = courier
+                            personal.save()
+                            messages.success(request, 'Courier was was created sucessfully.')
+                            
+                    if type == 'Company':
+                        if form_company.is_valid():
+                            company = form_company.save(commit=False)
+                            company.courier = courier
+                            company.save()
+                            messages.success(request, 'Courier was was created sucessfully.')
+                            
+                except Exception as e:
+                    transaction.set_rollback(True)
+                    messages.error(request, str(e))
+    else: 
+        form = CourierForm()
+        form.fields['store'].initial = user.userprofile.store
+        form_personal = CourierPersonalForm()
+        form_company = CourierCompanyForm()    
+        
+    context = {
+        'items' : items,
+        'form' : form,
+        'form_personal' : form_personal,
+        'form_company' : form_company
+    }
+
+    return render(request, 'courier_management.html', context)
+
+@in_groups('manager','superadmin')
+def courier_management_search(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        search_text = data.get('search_text')
+        sortby = data.get('sortby')
+        if data.get('status') == 1:
+            sort_method = '-'
+        else:
+            sort_method = ''       
+        items = list(Courier.objects.select_related(
+            'courier_personal','courier_company','courier').all().values(
+            'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','store__name','type','mail','phone_number').annotate(
+            total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount')).filter(status='Active').annotate(full_name=Concat('courier_personal__first_name', Value(' '), 'courier_personal__last_name')).filter(Q(full_name__icontains=search_text) | Q(courier_company__name__icontains=search_text) | Q(id__icontains=search_text)).order_by(f'{sort_method}{sortby}'))
+        
+    return JsonResponse(items, safe=False)
+
+@in_groups('manager','superadmin')
+def courier_management_sort(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        sortby = data.get('sortby')
+        if data.get('status') == 1:
+            sort_method = '-'
+        else:
+            sort_method = ''
+        items = list(Courier.objects.select_related(
+            'courier_personal','courier_company','courier').all().values(
+            'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','store__name','type','mail','phone_number').annotate(
+            total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount')).filter(status='Active').order_by(f'{sort_method}{sortby}'))
+
+    return JsonResponse(items, safe=False)
+
+@in_groups('manager','superadmin')
+def courier_management_get(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        product_id = data.get('product_id')
+        request.session['temp_product_id'] = product_id 
+        item = list(Courier.objects.select_related(
+            'courier_personal','courier_company','courier').values(
+            'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','courier_personal__gender','courier_personal__date_of_birth','store__id','type','mail','phone_number','courier_company__establish_date','profile_photo').filter(id=product_id)) 
+         
+    return JsonResponse(item, safe=False)
+
+@in_groups('manager','superadmin')
+def courier_management_modify(request, product_id):
+    if request.method == 'POST':
+        update_courier = Courier.objects.get(id = product_id)
+        form = CourierForm(request.POST, request.FILES, instance=update_courier)
+        if(CourierCompany.objects.filter(courier= update_courier.id).exists()):
+            update_courier_company = CourierCompany.objects.get(courier= update_courier.id)
+            form_company = CourierCompanyForm(request.POST, instance=update_courier_company)
+        
+        if(CourierPersonal.objects.filter(courier= update_courier.id).exists()):
+            update_courier_personal = CourierPersonal.objects.get(courier = update_courier.id)
+            form_personal = CourierPersonalForm(request.POST, instance=update_courier_personal)
+        
+        if form.is_valid():
+            try:
+                type = form.cleaned_data['type']
+                form.save()
+                if type == 'Company' and form_company.is_valid():
+                    form_company.save()
+                    return JsonResponse({"message_sucess": "Courier was updated sucessfully."})
+                if type == 'Personal':
+                    form_personal.save()
+                    return JsonResponse({"message_sucess": "Courier was updated sucessfully."})
+            except Exception as e:
+                return JsonResponse({"message_error": str(e)})
+            except IntegrityError as e:
+                return JsonResponse({"message_error": str(e)})
+        error = ''
+        for field, errors in form.errors.items():
+            detail = (str(list(errors)).translate(str.maketrans('', '', string.punctuation)))
+            error = error + f'({field} : {detail}) '
+        
+        return JsonResponse({"message_error": str(error)})           
+    return JsonResponse({"error": "Invalid request"})
+
+@in_groups('manager','superadmin')
+def courier_management_deactivate(request, product_id):
+    if request.method == 'POST':
+        item = Courier.objects.get(id=product_id)
+        remain_package = Courier.objects.select_related(
+                    'courier_personal','courier_company','courier').all().filter(status='Active').values(
+                    'id',).annotate(total_package=Count('courier__id')).get(id=product_id)
+        
+        if remain_package['total_package'] == 0:
+            item.status = 'Inactive'
+            item.save()
+            message = f'Courier with ID No. {product_id} was successfully deactivated.'
+            return JsonResponse({'message_sucess': message}, safe=False)
+        else:
+            message = f'Courier with Id No. {product_id} remains {remain_package['total_package']} pending packages. Please make sure the remainig package of courier is zeroized before perform the action.'
+            return JsonResponse({'message_error': message}, safe=False)
+    return JsonResponse({"error": "Invalid request"}, status=400)
+
+@in_groups('manager','superadmin')
+def courier_management_deactivate_list(request):
+    items = Courier.objects.select_related(
+                'courier_personal','courier_company','courier').all().filter(status='Inactive').values(
+                'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','store__name','type','mail','phone_number').annotate(
+                total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount'))  
+       
+    context = {
+        'items' : items,
+    }
+
+    return render(request, 'courier_management_deactivate_list.html', context)
+
+@in_groups('manager','superadmin')
+def courier_management_activate(request, id):
+    if request.method == 'POST':
+        try:    
+            item = Courier.objects.get(id=id)      
+            item.status = 'Active'
+            item.save()
+            message = f'courier ID No. {id} was successfully activated.'
+            return JsonResponse({'message_sucess': message}, safe=False)
+        except Exception as e:
+            return JsonResponse({'message_error': str(e)}, safe=False)
+        except IntegrityError as e:
+            return JsonResponse({'message_error': str(e)}, safe=False)
+    return JsonResponse({"error": "Invalid request"}, status=400)
+
+@in_groups('manager','superadmin')
+def courier_management_deactivate_list_sort(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        sortby = data.get('sortby')
+        if data.get('status') == 1:
+            sort_method = '-'
+        else:
+            sort_method = ''
+        items = list(Courier.objects.select_related(
+                'courier_personal','courier_company','courier').all().filter(status='Inactive').values(
+                'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','store__name','type','mail','phone_number').annotate(
+                total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount')).filter(status='Inactive').order_by(f'{sort_method}{sortby}'))
+
+    return JsonResponse(items, safe=False)
+
+@in_groups('manager','superadmin')
+def courier_management_deactivate_list_search(request):
+    
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        search_text = data.get('search_text')
+        sortby = data.get('sortby')
+        if data.get('status') == 1:
+            sort_method = '-'
+        else:
+            sort_method = ''       
+        items = list(Courier.objects.select_related(
+                'courier_personal','courier_company','courier').all().filter(status='Inactive').values(
+                'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','store__name','type','mail','phone_number').annotate(
+                total_package=Count('courier__id'), total_amount=Sum('courier__sale__net_amount')).annotate(full_name=Concat('courier_personal__first_name', Value(' '), 'courier_personal__last_name')).filter(status='Inactive').annotate(full_name=Concat('courier_personal__first_name', Value(' '), 'courier_personal__last_name')).filter(Q(full_name__icontains=search_text) | Q(courier_company__name__icontains=search_text) | Q(id__icontains=search_text)).order_by(f'{sort_method}{sortby}'))
+        
+    return JsonResponse(items, safe=False)
+
+@in_groups('manager')
+def delivery_assignment(request):
+    form = DeliveryForm()
+    
+    context = {
+        'form' : form
+    }
+
+    return render(request, 'delivery_assignment.html', context)
+
+@in_groups('manager')
+def delivery_assignment_get_courier(request, id):
+    if request.method == 'POST': 
+        item = Courier.objects.select_related(
+            'courier_personal','courier_company','courier').values(
+            'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','courier_personal__gender','courier_personal__date_of_birth','store__name','type','mail','phone_number','courier_company__establish_date','profile_photo').filter(id=id)
+        item_amount = item.filter(courier__status='Out for Delivery').annotate(
+            total_package=Count('courier__id'), total_amount=Coalesce(Sum('courier__sale__net_amount'), Value(Decimal("0.00")), output_field=DecimalField()))
+        delivery = list(Delivery.objects.filter(courier=id).filter(status='Out for Delivery').values(
+                    'picked_up_at','tracking_number','sale__store__name','sale__invoice_number','sale__net_amount','sale__customer__address','sale__customer__phone_number1','status','delivered_at').annotate(full_name=Concat(
+                    'sale__customer__first_name', Value(' '), 'sale__customer__last_name')))
+          
+    return JsonResponse({'item' : list(item), 'item_amount' : list(item_amount), 'delivery' : delivery}, safe=False) 
+
+@in_groups('manager')
+def delivery_assignment_assign_delivery(request):
+    if request.method == 'POST':
+        form = DeliveryForm(request.POST)
+        if (form.is_valid()):
+            sale_id = form.cleaned_data['sale']
+            sale_item = Sale.objects.get(id = sale_id)
+            if (sale_item.status == 'Pending'):
+                try:                    
+                    delivery = form.save(commit=False)
+                    delivery.status = 'Out for Delivery'
+                    delivery.save()
+                    return JsonResponse({'message_sucess': 'ok'}, safe=False)
+                except Exception as e:
+                    print(e)
+                    return JsonResponse({'message_error': str(e)}, safe=False)
+            return JsonResponse({'message_error': 'Please make sure invoice payment method is under cash on delivery!'}, safe=False)
+        error = ''
+        for field, errors in form.errors.items():
+            detail = (str(list(errors)).translate(str.maketrans('', '', string.punctuation)))
+            error = error + f'({field} : {detail}) '
+        return JsonResponse({"message_error": str(error)})
+    return JsonResponse({"error": "Invalid request"})                
+
+@in_groups('manager')
+def delivery_assignment_assign_delivery_remove(request, id):
+    if request.method == 'POST':
+        item = Delivery.objects.get(sale__invoice_number=id)
+        try:
+            item.delete()
+            message = f'Sale Invoice No. {id} was successfully removed.'
+            return JsonResponse({'message_sucess': message}, safe=False)
+        except Exception as e:
+            return JsonResponse({'message_error': str(e)}, safe=False)
+    return JsonResponse({"error": "Invalid request"}, status=400)
+
+@in_groups('manager','superadmin')
+def tracking_list(request):
+    now = timezone.now()
+    items = list(Delivery.objects.all().values(
+                'picked_up_at','courier__type','courier__courier_personal__first_name','courier__courier_personal__last_name','courier__courier_company__name','tracking_number','sale__store__name','sale__invoice_number','sale__net_amount','sale__customer__address','sale__customer__phone_number1','status','delivered_at').annotate(full_name=Concat(
+                'sale__customer__first_name', Value(' '), 'sale__customer__last_name')).filter(picked_up_at__month = now.month).order_by('picked_up_at'))  
+    
+    context = {
+        'items' : items
+        }
+    
+    return render(request, 'tracking_list.html', context)
+
+@in_groups('manager','superadmin')
+def tracking_list_filter_date(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        date_from = date.fromisoformat(data.get('date_from'))
+        date_to = date.fromisoformat(data.get('date_to'))
+        items = list(Delivery.objects.all().values(
+                        'picked_up_at','courier__type','courier__courier_personal__first_name','courier__courier_personal__last_name','courier__courier_company__name','tracking_number','sale__store__name','sale__invoice_number','sale__net_amount','sale__customer__address','sale__customer__phone_number1','status','delivered_at').annotate(full_name=Concat(
+                        'sale__customer__first_name', Value(' '), 'sale__customer__last_name')).order_by('picked_up_at').filter(picked_up_at__range = (date_from,date_to)))
+    
+    return JsonResponse(items, safe=False)
+
+@in_groups('manager','superadmin')
+def tracking_list_search(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        search_text = data.get('search_text')
+        sortby = data.get('sortby')
+        date_from = date.fromisoformat(data.get('date_from'))
+        date_to = date.fromisoformat(data.get('date_to'))
+        if data.get('status') == 1:
+            sort_method = '-'
+        else:
+            sort_method = ''       
+        items = list(Delivery.objects.all().values(
+                        'picked_up_at','courier__type','courier__courier_personal__first_name','courier__courier_personal__last_name','courier__courier_company__name','tracking_number','sale__store__name','sale__invoice_number','sale__net_amount','sale__customer__address','sale__customer__phone_number1','status','delivered_at').annotate(full_name=Concat(
+                        'sale__customer__first_name', Value(' '), 'sale__customer__last_name'), courier_full_name=Concat('courier__courier_personal__first_name', Value(' '), 'courier__courier_personal__last_name')).order_by('picked_up_at').filter(picked_up_at__range = (date_from,date_to)).filter(Q(sale__invoice_number__icontains=search_text) | Q(courier_full_name__icontains=search_text) | Q(courier__courier_company__name__icontains=search_text)).order_by(f'{sort_method}{sortby}'))
+    
+    return JsonResponse(items, safe=False)
+
+@in_groups('manager','superadmin')
+def tracking_list_sort(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        sortby = data.get('sortby')
+        date_from = date.fromisoformat(data.get('date_from'))
+        date_to = date.fromisoformat(data.get('date_to'))
+        if data.get('status') == 1:
+            sort_method = '-'
+        else:
+            sort_method = ''
+        
+        items = list(Delivery.objects.all().values(
+                        'picked_up_at','courier__type','courier__courier_personal__first_name','courier__courier_personal__last_name','courier__courier_company__name','tracking_number','sale__store__name','sale__invoice_number','sale__net_amount','sale__customer__address','sale__customer__phone_number1','status','delivered_at').annotate(full_name=Concat(
+                        'sale__customer__first_name', Value(' '), 'sale__customer__last_name'), courier_full_name=Concat('courier__courier_personal__first_name', Value(' '), 'courier__courier_personal__last_name')).filter(picked_up_at__range = (date_from,date_to)).order_by(f'{sort_method}{sortby}'))
+        
+    return JsonResponse(items, safe=False) 
+
+@in_groups('manager','superadmin')
+def tracking_list_filter_status(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        payment_method = data.get('payment_method')
+        date_from = date.fromisoformat(data.get('date_from'))
+        date_to = date.fromisoformat(data.get('date_to'))
+        items = list(Delivery.objects.all().values('picked_up_at','courier__type','courier__courier_personal__first_name','courier__courier_personal__last_name','courier__courier_company__name','tracking_number','sale__store__name','sale__invoice_number','sale__net_amount','sale__customer__address','sale__customer__phone_number1','status','delivered_at').annotate(full_name=Concat(
+                                'sale__customer__first_name', Value(' '), 'sale__customer__last_name'), courier_full_name=Concat('courier__courier_personal__first_name', Value(' '), 'courier__courier_personal__last_name')).filter(picked_up_at__range = (date_from,date_to)).filter(status = payment_method))
+    
+    return JsonResponse(items, safe=False)
+
+@in_groups('manager')
+def delivery_reconciliation(request):
+    form = DeliveryForm()
+    
+    context = {
+        'form' : form
+    }
+
+    return render(request, 'delivery_reconciliation.html', context)
+
+@in_groups('manager')
+def delivery_reconciliation_get_courier(request, id):
+    if request.method == 'POST': 
+        item = Courier.objects.select_related(
+                    'courier_personal','courier_company','courier').values(
+                    'id','courier_personal__first_name','courier_personal__last_name','courier_company__name','courier_personal__gender','courier_personal__date_of_birth','store__name','type','mail','phone_number','courier_company__establish_date','profile_photo').filter(id=id)
+        item_amount = item.filter(courier__status='Out for Delivery').annotate(
+                    total_package=Count('courier__id'), total_amount=Coalesce(Sum('courier__sale__net_amount'), Value(Decimal("0.00")), output_field=DecimalField()))
+        delivery = list(Delivery.objects.filter(courier=id).filter(status='Out for Delivery').values(
+                    'picked_up_at','tracking_number','sale__store__name','sale__invoice_number','sale__net_amount','sale__customer__address','sale__customer__phone_number1','status','delivered_at').annotate(full_name=Concat(
+                    'sale__customer__first_name', Value(' '), 'sale__customer__last_name')))  
+    return JsonResponse({'item' : list(item), 'item_amount' : list(item_amount), 'delivery' : delivery}, safe=False) 
+
+@in_groups('manager')
+def delivery_reconciliation_update_sale(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        sale_received = (data['sale_received'])
+        sale_return = (data['sale_return'])
+        with transaction.atomic():
+            try:
+                sale_invoices_received = [item['sale_invoice'] for item in sale_received]
+                for item in sale_received:
+                    sale = Sale.objects.get(invoice_number = item['sale_invoice'])
+                    if sale:
+                        sale.status = 'Paid'
+                        sale.payment_method = item['paid_by']
+                        sale.save()
+                
+                Delivery.objects.filter(sale__invoice_number__in = sale_invoices_received).update(status="Delivered", delivered_at= timezone.now())
+                sale_invoices_return = [item['sale_invoice'] for item in sale_return]
+                sale_by_invoices_return = Sale.objects.filter(invoice_number__in= sale_invoices_return)
+                for item in sale_by_invoices_return:
+                    item.delete_custom()
+                Delivery.objects.filter(sale__invoice_number__in = sale_invoices_return).update(status="Canceled")
+                return JsonResponse({'message_sucess': 'Reconciliation was sucessfully.'}, safe=False)
+            except Exception as e:
+                transaction.set_rollback(True)
+                return JsonResponse({'message_error': str(e)}, safe=False)
+
+    return JsonResponse({}, safe=False)
+    
 

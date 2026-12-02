@@ -186,10 +186,12 @@ async function send_get_data(id) {
         if (!response.ok) throw new Error('Network response was not ok');
         
         const data = await response.json();
+        
         data.sale_id.forEach((item)=>{
             document.getElementById('sale_receipt_id').innerHTML = `No. ${item.invoice_number}`
+            document.getElementById('sale_receipt_barcode').src = `${media_url}/${item.barcode_inv_image}`
             document.getElementById('sale_receipt_date').innerHTML = new Date(item.transaction_date).toLocaleString('en-us',option).replace(' at ', ', ')
-            document.getElementById('sale_receipt_store_logo').src = `${media_url}media/${item.store__logo}`
+            document.getElementById('sale_receipt_store_logo').src = `${media_url}/${item.store__logo}`
             document.getElementById('sale_receipt_store').innerHTML = item.store__name
             document.getElementById('sale_receipt_store_address').innerHTML = item.store__address
             document.getElementById('sale_receipt_customer').innerHTML = `${item?.customer__first_name} ${item?.customer__last_name}`
@@ -542,7 +544,7 @@ category_div.forEach((item)=>{
                 rowHtml_item =  `<div class="item-card id="item-card">
                             <div class="content">
                                 <p style="position: absolute; padding: 0.5rem; font-size: 1rem; font-weight: 600; ">${item.price}</p>
-                                <div style="width: 120px; height: 120px; object-fit: cover;"><img style="width: 100%; height: 100%; border-top-left-radius:10px; border-top-right-radius: 10px;" src="${media_url}media/${item.photo}" alt="photo item"></div>    
+                                <div style="width: 120px; height: 120px; object-fit: cover;"><img style="width: 100%; height: 100%; border-top-left-radius:10px; border-top-right-radius: 10px;" src="${media_url}/${item.photo}" alt="photo item"></div>    
                             <div style="padding: 0.5rem;">
                             <p>${item.id}</p>
                             <p>${item.name}</p>
@@ -617,7 +619,7 @@ class_active.forEach((item)=>{
                 rowHtml_item =  `<div class="item-card id="item-card">
                             <div class="content">
                                 <p style="position: absolute; padding: 0.5rem; font-size: 1rem; font-weight: 600; ">${item.price}</p>
-                                <div style="width: 120px; height: 120px; object-fit: cover;"><img style="width: 100%; height: 100%; border-top-left-radius:10px; border-top-right-radius: 10px;" src="${media_url}media/${item.photo}" alt="photo item"></div>    
+                                <div style="width: 120px; height: 120px; object-fit: cover;"><img style="width: 100%; height: 100%; border-top-left-radius:10px; border-top-right-radius: 10px;" src="${media_url}/${item.photo}" alt="photo item"></div>    
                             <div style="padding: 0.5rem;">
                             <p>${item.id}</p>
                             <p>${item.name}</p>
