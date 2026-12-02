@@ -3,8 +3,8 @@ from django.conf import settings
 from django.contrib.auth.models import User, Group
 from django.db.models.signals import post_save
 from django.utils.text import slugify
-import re
-import uuid
+import re, uuid
+import shortuuid
 from barcode import Code128
 from barcode.writer import SVGWriter
 from io import BytesIO
@@ -25,10 +25,25 @@ def barcode_path(insteance,filename):
     new_filename = f'{insteance.id}.{ext}'
     return f'Barcode/{new_filename}'
 
+def sale_barcode_path(insteance,filename):
+    ext = filename.split('.')[-1]
+    new_filename = f'{insteance.id}.{ext}'
+    return f'Barcode_Sale_Invoices/{new_filename}'
+
+def purchase_barcode_path(insteance,filename):
+    ext = filename.split('.')[-1]
+    new_filename = f'{insteance.id}.{ext}'
+    return f'Barcode_Purchase_Invoices/{new_filename}'
+
 def user_profile_path(instance, filename):
     ext = filename.split('.')[-1]
     new_filename = f'{instance.user}.{ext}'
     return f'Profiles/{new_filename}'
+
+def courier_profile_path(instance, filename):
+    ext = filename.split('.')[-1]
+    new_filename = f'{instance.id}.{ext}'
+    return f'Profiles_Courier/{new_filename}'
 
 def inventory_photo_path(instance, filename):
     ext = filename.split('.')[-1]
@@ -38,6 +53,10 @@ def inventory_photo_path(instance, filename):
 def store_selecte_default():
     store = Store.objects.get(is_selected = True)
     return store.id
+
+def generate_dashed_short_uuid():
+    raw_id = shortuuid.ShortUUID().random(length=16)
+    return f"{raw_id[:4]}-{raw_id[4:8]}-{raw_id[8:12]}-{raw_id[12:]}"
 
 class SelectedStore(models.Manager):
     def get_queryset(self):        
@@ -366,6 +385,7 @@ class Sale(models.Model):
     deleted_at = models.DateTimeField(null=True, blank=True)
     instruction = models.CharField(blank=True, null=True,max_length=100)
     objects = SelectedStore()
+    barcode_inv_image = models.ImageField(upload_to=sale_barcode_path, blank=True)
     class Meta:
         ordering = ['invoice_number']
         get_latest_by = ['transaction_date']
@@ -388,11 +408,24 @@ class Sale(models.Model):
             self.status = 'Pending'
 
         self.net_amount = self.total_amount - (self.total_amount*Decimal(self.discount))/Decimal(100) - int(self.promotion_code.amount_discount)
+        
+        code = Code128(self.invoice_number, writer=SVGWriter())
+        buffer = BytesIO()
+        code.write(buffer, options={
+                        'module_width': 0.5,
+                        'module_height': 15.0,
+                        'text' : True,
+                        'font_size': 8,
+                        'text_distance': 3.0, 
+                 })
+        self.barcode_inv_image.save(f'{self.barcode_inv_image}.svg', File(buffer), save=False)
+        
         super().save(*args, **kwargs)
 
     def delete_custom(self):
         self.deleted_at = timezone.now()
         self.status = "Deleted"
+        self.payment_method = 'Cash'
         self.save()
         sale_item = SaleItem.objects.filter(sale=self.id)
         for item in sale_item:
@@ -448,6 +481,7 @@ class Purcase(models.Model):
     deleted_at = models.DateTimeField(null=True, blank=True)
     instruction = models.CharField(blank=True, null=True,max_length=100)
     objects = SelectedStore()
+    barcode_inv_image = models.ImageField(upload_to=purchase_barcode_path, blank=True)
     class Meta:
         ordering = ['invoice_number']
         get_latest_by = ['transaction_date']
@@ -470,6 +504,18 @@ class Purcase(models.Model):
             self.status = 'Pending'
             
         self.net_amount = self.total_amount - (self.total_amount*Decimal(self.discount))/Decimal(100) - int(self.promotion_code.amount_discount)
+        
+        code = Code128(self.invoice_number, writer=SVGWriter())
+        buffer = BytesIO()
+        code.write(buffer, options={
+                                'module_width': 0.5,
+                                'module_height': 15.0,
+                                'text' : True,
+                                'font_size': 8,
+                                'text_distance': 3.0, 
+                         })
+        self.barcode_inv_image.save(f'{self.barcode_inv_image}.svg', File(buffer), save=False)
+        
         try:
             super().save(*args, **kwargs)
         except:
@@ -574,3 +620,94 @@ class ExpanseItem(models.Model):
     def delete(self,*args, **kwargs ):
         self.deleted_at = timezone.now()
         self.save()
+
+class Courier(models.Model):
+    id = models.CharField(max_length=10, primary_key=True)
+    profile_photo = models.ImageField(upload_to=courier_profile_path, blank=True, null=True)
+    store = models.ForeignKey(Store, on_delete=models.PROTECT)
+    type = models.CharField(choices=[('Personal','Personal'),('Company','Company')], default="Personal")
+    mail = models.EmailField(blank=True, null=True)
+    phone_number = models.CharField(max_length=11)
+    is_availabled = models.BooleanField(default=True)
+    status = models.CharField(choices=[('Active','Active'),('Inactive','Inactive')], default='Active')
+    objects = SelectedStore()
+
+    def __str__(self):
+        if (self.type == 'Personal'):
+            try:
+                return f'{self.courier_personal.first_name} {self.courier_personal.last_name}'
+            except:
+                return f'{self.id}'
+        if (self.type == 'Company'):
+            try:
+                return f'{self.courier_company.name}'
+            except:
+                return f'{self.id}'
+        
+    def save(self, *args, **kwargs):
+        if not self.id: 
+            if int(Courier.objects.all().order_by('id').count())>0:
+                data_last_id = Courier.objects.all().order_by('id').last().id
+                last_id = re.split(r'(\d+)', str(data_last_id))
+                id = int(last_id[1]) + 1
+                self.id = f'{self.store.code}-D{id}'
+                
+            else:
+                id = 10000
+                self.id = f'{self.store.code}-D{id}' 
+
+        super().save(*args, **kwargs)
+
+class CourierPersonal(models.Model):
+    courier = models.OneToOneField(Courier, on_delete=models.CASCADE, related_name='courier_personal')
+    first_name = models.CharField(max_length=100)
+    last_name = models.CharField(max_length=100)
+    gender = models.CharField(choices=[('Male','Male'),('Female','Female')])
+    date_of_birth = models.DateField()
+
+    def __str__(self):
+        return f'{self.first_name} {self.last_name}'
+
+    def save(self, *args, **kwargs):
+        if(self.courier.type != 'Personal'):
+            raise ValueError("Cannot assign a Personal Profile to a non-personal Customer type.")
+        super().save(*args, **kwargs)
+
+class CourierCompany(models.Model):
+    courier = models.OneToOneField(Courier, on_delete=models.CASCADE, related_name='courier_company')
+    name = models.CharField(max_length=100)
+    establish_date = models.DateField()
+
+    def __str__(self):
+            return f'{self.name}'
+
+    def save(self, *args, **kwargs):
+        if(self.courier.type != 'Company'):
+            raise ValueError("Cannot assign a Company Profile to a personal Customer type.")
+        super().save(*args, **kwargs)
+
+class Delivery(models.Model):
+    tracking_number = models.CharField(
+        max_length=14,
+        default=generate_dashed_short_uuid, 
+        editable=False, 
+        unique=True,
+        db_index=True
+    )
+    courier = models.ForeignKey(Courier, on_delete=models.PROTECT, related_name='courier')
+    sale = models.OneToOneField(Sale, on_delete=models.PROTECT, related_name='delivery_sale')
+    status = models.CharField(choices=[
+        ('Pending', 'Pending'),
+        ('Shipped', 'Shipped'),
+        ('Out for Delivery', 'Out for Delivery'),
+        ('Delivered', 'Delivered'),
+        ('Canceled', 'Canceled'),
+    ], default='Pending')
+    picked_up_at = models.DateField(auto_now_add=True)
+    delivered_at = models.DateField(null=True, blank=True)
+    note = models.TextField(blank=True, null=True)
+
+    def __str__(self):
+                return f'{self.tracking_number}'
+
+    

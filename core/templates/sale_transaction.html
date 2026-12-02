@@ -104,6 +104,7 @@
         <div style="padding: 1rem;" id="print_area" style="width: 500px; height: 600px;">
             <div style="display: flex; justify-content: space-between;"><span id="sale_receipt_id" style="all:unset;"></span><span id="sale_receipt_date" style="all:unset;"></span></div>
             <div style="all:unset; display: grid; place-items: center; " class="header">    
+                <img id="sale_receipt_barcode" style="width: 150px; height: 25px; position: absolute; top: 40px; left: 15px;" src="" atl="invoices barcode">
                 <img id="sale_receipt_store_logo" style="width: 40px; height: 40px;" src="" alt="logo"><span id="sale_receipt_store" style="all:unset; text-transform: capitalize;"></span>
                 <p id="sale_receipt_store_address"></p>
             </div>
@@ -212,8 +213,9 @@
                         const data = await response.json();
                         data.sale_id.forEach((item)=>{
                             document.getElementById('sale_receipt_id').innerHTML = `No. ${item.invoice_number}`
+                            document.getElementById('sale_receipt_barcode').src = `${media_url}/${item.barcode_inv_image}`
                             document.getElementById('sale_receipt_date').innerHTML = new Date(item.transaction_date).toLocaleString('en-us',option).replace(' at ', ', ')
-                            document.getElementById('sale_receipt_store_logo').src = `${media_url}media/${item.store__logo}`
+                            document.getElementById('sale_receipt_store_logo').src = `${media_url}/${item.store__logo}`
                             document.getElementById('sale_receipt_store').innerHTML = item.store__name
                             document.getElementById('sale_receipt_store_address').innerHTML = item.store__address
                             document.getElementById('sale_receipt_customer').innerHTML = `${item?.customer__first_name} ${item?.customer__last_name}`

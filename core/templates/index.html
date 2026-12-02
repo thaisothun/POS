@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.24/dist/sweetalert2.min.css" integrity="sha256-YKKnn5oXErZthQwr01oz4mEVF11gcVMJYcmUuhoyUgM=" crossorigin="anonymous">
-    <link rel=stylesheet href="{% static 'css/item_management_style.css' %}" fetchpriority=high>
+    
     {% block css %}
     <link rel=stylesheet href="{% static 'css/index_style.css' %}" fetchpriority=high>
     <link rel=stylesheet href="{% static 'css/loading.css' %}" fetchpriority=high>
@@ -80,6 +80,20 @@
                         <a href="{% url 'user_management_deactivate_user_list' %}"><li>User Deactivated List</li></a>{% endif %}
                     </ul>
                 </div>
+                {% if request.user|has_group:"manager" or request.user|has_group:"superadmin" %}
+                <a content="Delivery" href="javascript:void(0)" onclick="dropdown('delivery','delivery_rotate')"><li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" height="40px" width="40px" fill="#e3e3e3"><path d="M6.06,31.86q-1.44-1.44-1.44-3.5H1.67V9.44q0-1.12 0.83-1.95T4.44,6.67H28.31v6.86h4.58l5.44,7.25v7.58H35.25q0,2.06-1.44,3.5t-3.5,1.44t-3.5-1.44t-1.44-3.5H14.5q0,2.06-1.44,3.5t-3.5,1.44t-3.5-1.44Zm5.03-1.97q0.63-0.63 0.63-1.53t-0.63-1.53T9.56,26.19T8.02,26.83T7.39,28.36T8.02,29.9t1.53,0.63t1.53-0.63ZM4.44,25.58H5.5q0.71-1 1.74-1.6t2.29-0.6T11.83,24t1.75,1.58H25.53V9.44H4.44V25.58Zm27.4,4.31q0.63-0.63 0.63-1.53t-0.63-1.53t-1.53-0.63t-1.53,0.63t-0.63,1.53t0.63,1.53t1.53,0.63t1.53-0.63Zm-3.53-7.81h7.53L31.5,16.31H28.31v5.78ZM15,17.81Z"/></svg><span>Delivery</span><div id="delivery_rotate" class="arrow"><svg xmlns="http://www.w3.org/2000/svg" height="40px" viewBox="0 -960 960 960" width="40px" fill="#e3e3e3"><path d="M480-344 240-584l47.33-47.33L480-438.67l192.67-192.66L720-584 480-344Z"/></svg></div></li></a>
+                    <div id="delivery" class="delivery">
+                    <ul>
+                        
+                        <a href="{% url 'courier_management' %}"><li>Courier List</li></a>
+                        <a href="{% url 'courier_management_deactivate_list' %}"><li>Courier Deactivated List</li></a>
+                        {% if request.user|has_group:"manager"%}<a href="{% url 'delivery_assignment' %}"><li>Delivery Assignment</li></a>{% endif %}
+                        <a href="{% url 'tracking_list' %}"><li>Tracking and Trace </li></a> 
+                        {% if request.user|has_group:"manager"%}<a href="{% url 'delivery_reconciliation' %}"><li>Reconciliation </li></a>{% endif %}
+                        
+                    </ul>
+                    </div>
+                {% endif %}
                 {% if request.user|has_group:"superadmin" %}<a content="Store" href="{% url 'store_management' %}"><li><svg xmlns="http://www.w3.org/2000/svg" height="40px" viewBox="0 -960 960 960" width="40px" fill="#e3e3e3"><path d="M160-720v-80h640v80H160Zm0 560v-240h-40v-80l40-200h640l40 200v80h-40v240h-80v-240H560v240H160Zm80-80h240v-160H240v160Zm-38-240h556-556Zm0 0h556l-24-120H226l-24 120Z"/></svg><span>Store</span></li></a>{% endif %}
                 <a content="Report" href="{% url 'report_management' %}"><li><svg xmlns="http://www.w3.org/2000/svg" height="40px" viewBox="0 -960 960 960" width="40px" fill="#e3e3e3"><path d="M282.67-278h66.66v-203.33h-66.66V-278Zm328 0h66.66v-413.33h-66.66V-278Zm-164 0h66.66v-118.67h-66.66V-278Zm0-203.33h66.66V-548h-66.66v66.67ZM186.67-120q-27 0-46.84-19.83Q120-159.67 120-186.67v-586.66q0-27 19.83-46.84Q159.67-840 186.67-840h586.66q27 0 46.84 19.83Q840-800.33 840-773.33v586.66q0 27-19.83 46.84Q800.33-120 773.33-120H186.67Zm0-66.67h586.66v-586.66H186.67v586.66Zm0-586.66v586.66-586.66Z"/></svg><span>Report</span></li></a>
                 <a content="Setting" href="{% url 'setting' %}"><li><svg xmlns="http://www.w3.org/2000/svg" height="40px" viewBox="0 -960 960 960" width="40px" fill="#e3e3e3"><path d="m382-80-18.67-126.67q-17-6.33-34.83-16.66-17.83-10.34-32.17-21.67L178-192.33 79.33-365l106.34-78.67q-1.67-8.33-2-18.16-.34-9.84-.34-18.17 0-8.33.34-18.17.33-9.83 2-18.16L79.33-595 178-767.67 296.33-715q14.34-11.33 32.34-21.67 18-10.33 34.66-16L382-880h196l18.67 126.67q17 6.33 35.16 16.33 18.17 10 31.84 22L782-767.67 880.67-595l-106.34 77.33q1.67 9 2 18.84.34 9.83.34 18.83 0 9-.34 18.5Q776-452 774-443l106.33 78-98.66 172.67-118-52.67q-14.34 11.33-32 22-17.67 10.67-35 16.33L578-80H382Zm55.33-66.67h85l14-110q32.34-8 60.84-24.5T649-321l103.67 44.33 39.66-70.66L701-415q4.33-16 6.67-32.17Q710-463.33 710-480q0-16.67-2-32.83-2-16.17-7-32.17l91.33-67.67-39.66-70.66L649-638.67q-22.67-25-50.83-41.83-28.17-16.83-61.84-22.83l-13.66-110h-85l-14 110q-33 7.33-61.5 23.83T311-639l-103.67-44.33-39.66 70.66L259-545.33Q254.67-529 252.33-513 250-497 250-480q0 16.67 2.33 32.67 2.34 16 6.67 32.33l-91.33 67.67 39.66 70.66L311-321.33q23.33 23.66 51.83 40.16 28.5 16.5 60.84 24.5l13.66 110Zm43.34-200q55.33 0 94.33-39T614-480q0-55.33-39-94.33t-94.33-39q-55.67 0-94.5 39-38.84 39-38.84 94.33t38.84 94.33q38.83 39 94.5 39ZM480-480Z"/></svg><span>Setting</span></li></a>
@@ -138,7 +152,7 @@
 <script defer src="{% static 'js/toggle_sidebar.js' %}"></script>
 <script defer src="{% static 'js/loading.js' %}"></script>
 <script defer src="{% static 'js/auto_logout.js' %}"></script>
-<script> const media_url = "{{ MEDIA_URL }}"; 
+<script> const media_url = "{{ MEDIA_URL }}";
 </script>
 </body>
 </html>

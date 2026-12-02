@@ -37,5 +37,15 @@
         "sale_id": "LFS-S10014",
         "status": "Pending Delete",
         "payment_method": "Cash"
+    },
+    "LFS-S10000": {
+        "sale_id": "LFS-S10000",
+        "status": "Pending",
+        "payment_method": "Cash On Delivery"
+    },
+    "LFS-S10001": {
+        "sale_id": "LFS-S10001",
+        "status": "Pending",
+        "payment_method": "Cash On Delivery"
     }
 }

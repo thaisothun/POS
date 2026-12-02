@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Inventory, Store, Category, Unit, Customer, PromotionCode, Sale, SaleItem, Purcase, PurchaseItem, UserProfile, CustomerCredit, InventoryAdjustment, Supplier, ExpanseCategory, ExpanseItem, PromotionCodeUsage
+from .models import Inventory, Store, Category, Unit, Customer, PromotionCode, Sale, SaleItem, Purcase, PurchaseItem, UserProfile, CustomerCredit, InventoryAdjustment, Supplier, ExpanseCategory, ExpanseItem, PromotionCodeUsage, Courier, CourierCompany, CourierPersonal, Delivery
 
 admin.site.register(Store)
 admin.site.register(Category)
@@ -10,6 +10,8 @@ admin.site.register(CustomerCredit)
 admin.site.register(ExpanseCategory)
 admin.site.register(ExpanseItem)
 admin.site.register(PromotionCodeUsage)
+admin.site.register(CourierPersonal)
+admin.site.register(CourierCompany) 
 
 @admin.register(Inventory)
 class InventoryAdmin(admin.ModelAdmin):
@@ -42,3 +44,12 @@ class InventoryAdmin(admin.ModelAdmin):
 @admin.register(InventoryAdjustment)
 class InventoryAdmin(admin.ModelAdmin):
     readonly_fields = ('name', )
+
+@admin.register(Courier)
+class CourierAdmin(admin.ModelAdmin):
+    readonly_fields = ('id',)
+
+@admin.register(Delivery)
+class DeliveryAdmin(admin.ModelAdmin):
+    readonly_fields = ('tracking_number',)
+        

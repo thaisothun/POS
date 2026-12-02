@@ -87,7 +87,6 @@ search.addEventListener('input', (event)=>{
 const form_activate = document.querySelector('#form_activate')
 form_activate.addEventListener('submit', async function(e){
     e.preventDefault();
-    console.log('ok')
     const item_id = document.getElementById('product_id')
     id = item_id.innerHTML
     try {
@@ -99,8 +98,6 @@ form_activate.addEventListener('submit', async function(e){
         body: id
         });
         if (!response.ok) throw new Error('Network response was not ok');
-            const data = await response.json();
-            if (!response.ok) throw new Error('Network response was not ok');
             const data = await response.json();
             if (data.message_sucess){
                 Swal.fire({

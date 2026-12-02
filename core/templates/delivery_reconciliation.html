@@ -1,0 +1,191 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block css %}
+<link rel=stylesheet href="{% static 'css/index_style.css' %}" fetchpriority=high>
+<link rel=stylesheet href="{% static 'css/item_management_style.css' %}" fetchpriority=high>
+<link rel=stylesheet href="{% static 'css/print_corier_delivery.css' %}" fetchpriority=high>
+
+{% endblock %}
+
+{% block title %}
+<title>Item Management</title>
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>{% now "jS F Y H:i" %}</h1>
+    <img src="{% static 'img/delivery_management_cover.png' %}" alt="inventory_management_cover">
+</div>
+<form id="assign_delivery" method="POST">
+<div class="search_fliter">
+    <div>
+    <span style="margin-right: 10px;" id="courier_select">{{form.courier}}</span>
+    </div>
+    <div>
+        <div id="submit_btn" style="display: inline-block;"></div>
+        </div>   
+</div>
+</form>
+<div style="width: 600px; height: 120px; padding: 10px; background-color: whitesmoke; margin-left: auto; display: grid; grid-template-columns: 30% 1fr;">
+    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 2px solid black ;">
+        <img style="width: 100px; height: 100px;" id="courier_profile_photo" src="{% static 'img/no_image_courier.png' %}" alt="courier profile photo">
+    </div>
+    <div>
+        <p style="text-align: center; font-size: 1.2rem; text-transform: capitalize;" id="courier_name"></p>
+        <p style="text-align: center; font-size: 0.8rem;" id="courier_phone_number"></p>
+        <p style="text-align: center; font-size: 0.8rem;" id="courier_mail"></p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; align-items: end; text-align: center; height: 30px;">
+            <p id="courier_package" style="border-right: 2px solid black;"></p>
+            <p id="courier_amount"></p>
+        </div> 
+    </div>
+</div>
+<div style="width: 415px; height: 150px; background-color: whitesmoke; margin-left: auto; padding: 10px; margin-top: 10px;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr;">
+        <div>
+            <p>Amount to be collected </p>
+            <p id="total_amount"></p>
+        </div>
+        <div>
+            <p>Amount collected </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr;">
+                <div>
+                <p>Received</p>
+                <p></p>
+                <p>Pending</p>
+                <p>Return</p>
+                </div>
+                <div>
+                    <p id="received_amount">:</p>
+                    <p id="pending_amount">:</p>
+                    <p id="return_amount">:</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <hr>
+    <p style="text-align: center;" id="received_method"> </p>
+    <p style="text-align: center;" id="balance"></p>
+</div>
+<div class="table" style="height: 40vh;">
+    <table>
+        <thead>
+        <tr>
+        <th>PICKED UP DATE</th>
+        <th>TRACKING NUMBER</th>
+        <th>STORE</th>
+        <th>SALE INVOICE</th>
+        <th>AMOUNT</th>
+        <th>RECIPIENT NAME</th>
+        <th>RECIPIENT PHONE NUMBER</th>
+        <th>RECIPIENT ADDRESS</th>
+        <th>DELIVERY STATUS</th>
+        <th>PENDING</th>
+        <th>RETURN</th>
+        <th>RECEIVED</th>
+        <th>PAID BY</th>
+        </tr>
+    </thead>
+        <tbody id="table_content">
+        
+        </tbody>
+    </table>
+</div>
+
+<div class="courier_print" id="courier_print">
+    <h3 style="text-align: end; font-size: 2rem;" id="store_name"></h3>
+    <h3>Courier Daily Reconciliation</h3>
+    <p style="text-align: end;" id="report_date"> as at </p>
+    <div style="width: 600px; height: 120px; border: 1px solid black; margin-top: 10px; padding: 10px; background-color: whitesmoke; margin-left: auto; display: grid; grid-template-columns: 30% 1fr;">
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 2px solid black ;">
+            <img style="width: 100px; height: 100px;" id="print_courier_profile_photo" src="{% static 'img/no_image_courier.png' %}" alt="courier profile photo">
+        </div>
+        <div>
+            <p style="text-align: center; font-size: 1.2rem; text-transform: capitalize;" id="print_courier_name"></p>
+            <p style="text-align: center; font-size: 0.8rem;" id="print_courier_phone_number"></p>
+            <p style="text-align: center; font-size: 0.8rem;" id="print_courier_mail"></p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; align-items: end; text-align: center; height: 30px;">
+                <p id="print_courier_package" style="border-right: 2px solid black;"></p>
+                <p id="print_courier_amount"></p>
+            </div> 
+        </div>
+    </div>
+    <div style="width: 415px; height: 150px; background-color: whitesmoke; margin-left: auto; padding: 10px; margin-top: 10px;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr;">
+        <div>
+            <p>Amount to be collected </p>
+            <p id="print_total_amount"></p>
+        </div>
+        <div>
+            <p>Amount collected </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr;">
+                <div>
+                <p>Received</p>
+                <p></p>
+                <p>Pending</p>
+                <p>Return</p>
+                </div>
+                <div>
+                    <p id="print_received_amount">:</p>
+                    <p id="print_pending_amount">:</p>
+                    <p id="print_return_amount">:</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <hr>
+    <p style="text-align: center;" id="print_received_method"> </p>
+    <p style="text-align: center;" id="print_balance"></p>
+    </div>
+    <div class="table" style="height: auto; border: 1px solid black;">
+    <table>
+        <thead>
+        <tr>
+        <th>PICKED UP DATE</th>
+        <th>TRACKING NUMBER</th>
+        <th>STORE</th>
+        <th>SALE INVOICE</th>
+        <th>AMOUNT</th>
+        <th>RECIPIENT NAME</th>
+        <th>RECIPIENT PHONE NUMBER</th>
+        <th>RECIPIENT ADDRESS</th>
+        <th>DELIVERY STATUS</th>
+        <th>DELIVERY DATE</th>
+        <th>PENDING</th>
+        <th>RETURN</th>
+        <th>RECEIVED</th>
+        <th>PAID BY</th>
+        <th>REMARKS</th>
+        </tr>
+    </thead>
+        <tbody id="print_table_content">
+        
+        </tbody>
+    </table>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; justify-content: center; align-items: center;">
+        <div>
+            <p id="date">Date : </p>
+            <br>
+            <br>
+            <br>
+            <br>
+            <p>Received by : </p>
+        </div>
+        <div>
+            <p>Date : </p>
+            <br>
+            <br>
+            <br>
+            <br>
+            <p>Handed by : </p>
+        </div>
+    </div>
+
+</div>
+
+<script defer src="{% static 'js/show_div.js' %}"></script>
+<script defer src="{% static 'js/delivery_reconciliation.js' %}"></script>
+
+{% endblock %}
