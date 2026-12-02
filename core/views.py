@@ -4429,7 +4429,10 @@ def courier_management_deactivate_list_search(request):
 
 @in_groups('manager')
 def delivery_assignment(request):
+    user = request.user
+    store = UserProfile.objects.get(user=user)
     form = DeliveryForm()
+    form.fields['store'].initial = store.store
     
     context = {
         'form' : form
@@ -4562,7 +4565,10 @@ def tracking_list_filter_status(request):
 
 @in_groups('manager')
 def delivery_reconciliation(request):
+    user = request.user
+    store = UserProfile.objects.get(user=user)
     form = DeliveryForm()
+    form.fields['store'].initial = store.store
     
     context = {
         'form' : form
