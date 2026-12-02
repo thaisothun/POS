@@ -113,6 +113,26 @@
     opacity: 1;
 }
 
+.wrapper_reset_password_user{
+     position: fixed;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(148, 148, 148, 0.699);
+    top:0;
+    left: 0px;
+    visibility: hidden;
+    opacity: 0;
+    transition: 0.3s ease-in;
+}
+
+.wrapper_reset_password_user.show{
+    visibility: visible;
+    opacity: 1;
+}
+
 .wrapper_add_customer_sale_transaction{
     position: fixed;
     display: flex;
@@ -471,7 +491,7 @@
 .table{
     display: block;
     width: 100%;
-    height: 70%;
+    height: 68vh;
     overflow-y: auto;
     font-size: 0.85rem;
     background-color: white;
@@ -901,7 +921,7 @@ h3{
 
 .sale_transaction_container{
     display: grid;
-    grid-template-columns: 65% 1fr;
+    grid-template-columns: 65% minmax(0, 1fr);
     margin-top: 2rem;
     gap: 1rem
 }
@@ -971,6 +991,9 @@ h3{
 .sale_transaction_cart table{
     font-size: 0.80rem;
     background-color: white;
+    table-layout: fixed;
+    margin-left: 0 auto;
+    width: 100%;
 }
 
 .cart_item{
@@ -981,7 +1004,6 @@ h3{
 .cart_item::-webkit-scrollbar{
     display: none;
 }
-
 
 .sale_transaction_cart .total{
     display: grid;
@@ -1508,4 +1530,47 @@ select option {
 select option:hover {
   background-color: var(--accent-color);
   color: white;
+}
+
+#id_type{
+  display: flex;
+  gap: 1rem; /* Adds even space between options */
+  flex-wrap: wrap; /* Prevents overflow on small screens */
+}
+
+#id_type label{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.courier_type{
+    display: flex;
+    flex-direction: row;
+    gap: 30px;
+    flex-wrap: wrap;
+    width: 650px;
+}
+
+#courier_sale input{
+    width: 200px;
+    padding: 9px;
+}
+
+.courier_print{
+    width: 1240px;
+    position: fixed;
+    top: 30%;
+    visibility: hidden;
+    padding: 30px;    
+}
+
+.courier_print h3{
+    color: black;
+    text-align: end;
+}
+
+#submit_reconciliation:disabled{
+    background-color: gray;
 }

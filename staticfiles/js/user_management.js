@@ -167,12 +167,48 @@ async function get_user(div_name, username) {
             document.getElementById('modify_email').children[1].value = item.email
             document.getElementById('modify_store').children[1].value = item.userprofile__store
             document.getElementById('modify_address').children[1].value = item.userprofile__address
-            document.getElementById('modify_profile_photo').children[0].src = `/media/${item.userprofile__image_profile}`    
+            document.getElementById('modify_profile_photo').children[0].src = `${media_url}media/${item.userprofile__image_profile}`    
         })
+        
     } catch (error) {
         console.error('Fetch error:', error);
     }
 }
+
+const form_reset_password = document.querySelector('#form_reset_password')
+form_reset_password.addEventListener('submit', async function(e){
+    e.preventDefault();
+    const item_id = document.getElementById('invoice_id')
+    username = item_id.innerHTML
+    const new_password = document.getElementById('new_password').value
+    const data_send = {new_password: new_password}
+    try {
+        const response = await fetch(`/user-management/reset-password/${username}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken') // Embedded directly in a Django template
+            },
+        body: JSON.stringify(data_send)
+        });
+        if (!response.ok) throw new Error('Network response was not ok');
+            const data = await response.json();
+            if (data.message_sucess){
+                Swal.fire({
+                    title: "Reset Password",
+                    text: data.message_sucess,
+                    icon: "success"
+                    }); window.addEventListener('click', ()=>{window.location.href = '/user-management/'})
+            }
+            if (data.message_error){
+                Swal.fire({
+                    title: "Reset Password",
+                    text: data.message_error,
+                    icon: "error"
+                    }); window.addEventListener('click', ()=>{window.location.href = '/user-management/'})
+            }
+        } catch (error) {
+        console.error('Fetch error:', error);}
+    })
 
 const form = document.querySelector('#form_update')
 form.addEventListener('submit', async function(e){

@@ -10,5 +10,17 @@
     "sothunluna": {
         "username": "sothunluna",
         "default_store": "luna fashion store"
+    },
+    "yimkagna": {
+        "username": "yimkagna",
+        "default_store": "luna fashion store"
+    },
+    "nana": {
+        "username": "nana",
+        "default_store": "nana fashion store"
+    },
+    "lolo": {
+        "username": "lolo",
+        "default_store": "nana fashion store"
     }
 }

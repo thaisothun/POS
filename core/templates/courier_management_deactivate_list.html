@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block title %}
-<title>Customer Management - Deactivate</title>
+<title>Delivery Management - Couriers Deactivate</title>
 {% endblock %}
 
 {% block content %}
@@ -49,7 +49,7 @@
         <td>{{ item.type }}</td>
         <td style="text-transform: none;">{{ item.mail }}</td>
         <td>{{ item.phone_number }}</td>
-        <td><a title="Activate Customer {{item.id}}" href="javascript:void(0)" id="activate" onclick="show_div('wrapper_delete_item','{item.id}' )" ><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#434343"><path d="M440-160v-326L336-382l-56-58 200-200 200 200-56 58-104-104v326h-80ZM160-600v-120q0-33 23.5-56.5T240-800h480q33 0 56.5 23.5T800-720v120h-80v-120H240v120h-80Z"/></svg></a></td>
+        <td><a title="Activate Courier {{item.id}}" href="javascript:void(0)" id="activate" onclick="show_div('wrapper_delete_item','{item.id}' )" ><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#434343"><path d="M440-160v-326L336-382l-56-58 200-200 200 200-56 58-104-104v326h-80ZM160-600v-120q0-33 23.5-56.5T240-800h480q33 0 56.5 23.5T800-720v120h-80v-120H240v120h-80Z"/></svg></a></td>
         </tr>
         {% endfor %}
         </tbody>
