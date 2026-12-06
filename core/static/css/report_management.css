@@ -238,7 +238,6 @@
     .report_content table{
         width: 95%;
         font-size: 0.5rem;
-        margin: 2rem auto;
         justify-content: left;
         border-collapse: none;
     }
@@ -249,6 +248,11 @@
         font-weight: 650;
         padding: 0.5rem;
         text-align: left;            
+    }
+
+    #note{
+        display: block;
+        font-size: 0.5rem;
     }
 
     .report_content tbody td{
