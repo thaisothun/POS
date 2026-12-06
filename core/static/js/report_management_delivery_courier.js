@@ -137,8 +137,25 @@ async function sale_transaction_report(start_date, end_date, path){
                             <td></td>
                             <td></td>
                             <td></td>
+                            <td></td>
                           </tr>`
-            table_content.lastElementChild.insertAdjacentHTML("afterend", html);}
+            table_content.lastElementChild.insertAdjacentHTML("afterend", html);
+            const note = document.getElementById('note')
+            console.log(note)
+            note.replaceChildren()
+            const html1 = `
+                            <div>
+                                <p>Delivered Packages: <span>${data['total_delivery']['total_package']}</span></p>
+                                <p>Canceled Packages: <span>${data['total_cancelled']['total_package']}</span></p>
+                                <p>Pending Packages: <span>${data['total_pending']['total_package']}</span></p>
+                            </div>
+                            <div>
+                                <p>Total Amount: <span>${Number(data['total_delivery']['total_amount']).toFixed(2)}</span></p>
+                                <p>Total Amount: <span>${Number(data['total_cancelled']['total_amount']).toFixed(2)}</span></p>
+                                <p>Total Amount: <span>${Number(data['total_pending']['total_amount']).toFixed(2)}</span></p>
+                            </div>
+                          `
+            note.insertAdjacentHTML("beforeend", html1);}
             
         } catch (error) {
         console.error('Fetch error:', error);}

@@ -3445,6 +3445,15 @@ def report_management_delivery_by_courier_generate(request):
         total = items.aggregate(
                 total_package=Count('id'), total_amount=Sum('sale__net_amount'))
 
+        total_delivery = items.filter(status='Delivered').aggregate(
+                total_package=Count('id'), total_amount=Sum('sale__net_amount'))
+
+        total_cancelled = items.filter(status='Canceled').aggregate(
+                total_package=Count('id'), total_amount=Sum('sale__net_amount'))
+
+        total_pending = items.filter(status='Out for Delivery').aggregate(
+                total_package=Count('id'), total_amount=Sum('sale__net_amount'))
+        
         if(not items.exists()):
             items = {
                 'message' : 'Record not found!'
@@ -3452,7 +3461,7 @@ def report_management_delivery_by_courier_generate(request):
         else:
             items = list(items)
         
-        return JsonResponse({'items': items, 'total': total}, safe=False)
+        return JsonResponse({'items': items, 'total': total, 'total_delivery': total_delivery, 'total_cancelled': total_cancelled, 'total_pending': total_pending}, safe=False)
 
 def report_management_delivery_by_courier_excel(request):
     if request.method == 'POST':
