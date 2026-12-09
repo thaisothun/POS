@@ -862,6 +862,15 @@ def sale_transaction_search(request):
             items = list(Inventory.objects.values('id','name','store__name','category__name','size','price','quantity','reorder_alert','photo', 'cost').filter(Q(name__icontains=search_text) | Q(id__icontains=search_text)).filter(status='Active').filter(category__name=item_category))
     return JsonResponse(items, safe=False)
 
+def sale_transaction_scan_barcode(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        barcode_number = data.get('barcode_number')
+        items = Inventory.objects.values('id','name','store__name','category__name','size','price','quantity','reorder_alert','photo', 'cost').filter(barcode_number=barcode_number).filter(status='Active')
+        if not items.exists():
+            return JsonResponse({"message_error": "Item with this barcode number does not exist."})
+    return JsonResponse(list(items), safe=False)
+
 def sale_transaction_print_receipt(request):
     if request.method == 'POST':
         data = json.loads(request.body)
@@ -1508,6 +1517,15 @@ def purchase_transaction(request):
     }
 
     return render(request,'purchase_transaction.html',context)
+
+def purchase_transaction_scan_barcode(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        barcode_number = data.get('barcode_number')
+        items = Inventory.objects.values('id','name','store__name','category__name','size','price','quantity','reorder_alert','photo', 'cost').filter(barcode_number=barcode_number).filter(status='Active')
+        if not items.exists():
+            return JsonResponse({"message_error": "Item with this barcode number does not exist."})
+    return JsonResponse(list(items), safe=False)
 
 @in_groups('manager','superadmin')
 def purchase_transaction_add_supplier(request):
