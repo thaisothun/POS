@@ -51,6 +51,7 @@ urlpatterns = [
     path('customer_management/deactivate-sort/', views.customer_management_deactivate_sort, name='customer_management_deactivate_sort'),
     path('customer_management/deactivate-search/', views.customer_management_deactivate_search, name='customer_management_deactivate_search'),
     path('sale/sale-transaction/', views.sale_transaction, name='sale_transaction'),
+    path('sale/sale-transaction/scan-barcode/', views.sale_transaction_scan_barcode, name='sale_transaction_scan_barcode'),
     path('sale/sale-transaction/get-item-category/', views.sale_transaction_get_category, name='sale_transaction_get_item_category'),
     path('sale/sale-transaction/get-promotion-code/', views.sale_transaction_get_promotion_code, name='sale_transaction_get_promotion_code'),
     path('sale/sale-transaction/search/', views.sale_transaction_search, name='sale_transaction_search'),
@@ -82,6 +83,7 @@ urlpatterns = [
     path('sale/sale-performance/', views.sale_transaction_list_statistics, name='sale_transaction_list_statistics'),
     path('sale/sale-transaction/sale-transaction-list/sale-performace/', views.sale_transaction_list_statistics_sale_performace, name='sale_transaction_list_statistics_sale_performace'),
     path('purchase/purchase-transaction/', views.purchase_transaction, name='purchase_transaction'),
+    path('purchase/purchase-transaction/scan-barcode/', views.purchase_transaction_scan_barcode, name='purchase_transaction_scan_barcode'),     
     path('purchase-transaction/add_supplier/', views.purchase_transaction_add_supplier, name='purchase_transaction_add_supplier'), 
     path('purchase-transaction/search_supplier/', views.purchase_transaction_search_supplier, name='purchase_transaction_search_supplier'), 
     path('purchase-transaction/print-receipt/', views.purchase_transaction_print_receipt, name='purchase_transaction_print_receipt'),   
@@ -170,10 +172,7 @@ urlpatterns = [
     path('report_management/generate-report/delivery-by-courier/', views.report_management_delivery_by_courier, name='report_management_delivery_by_courier'),
     path('report_management/generate-report/delivery-by-courier/store-courier/<str:id>/', views.report_management_delivery_by_courier_get_store_courier, name='report_management_delivery_by_courier_get_store_courier'),    
     path('report_management/generate-report/delivery-by-courier/generate/', views.report_management_delivery_by_courier_generate, name='report_management_delivery_by_courier_generate'),
-    path('report_management/generate-report/delivery-by-courier/excel/', views.report_management_delivery_by_courier_excel, name='report_management_delivery_by_courier_excel'),
-        
-    
-    
+    path('report_management/generate-report/delivery-by-courier/excel/', views.report_management_delivery_by_courier_excel, name='report_management_delivery_by_courier_excel'),    
     path('report_management/generate-report/people-customer/', views.report_management_customer, name='report_management_customer'),
     path('report_management/generate-report/people-customer/generate/', views.report_management_customer_generate, name='report_management_customer_generate'),
     path('report_management/generate-report/people-customer/excel/', views.report_management_customer_excel, name='report_management_customer_excel'),
