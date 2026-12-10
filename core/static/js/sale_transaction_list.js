@@ -559,6 +559,7 @@ function add_item_barcode(barcode){
             console.error('Fetch error:', error);}
         }
     send_get_data()
+    show_div('wrapper_paid_invoice_add')
 }
 
 const item_div = document.querySelectorAll('.item-card')
