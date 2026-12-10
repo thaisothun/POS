@@ -483,7 +483,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('keydown', (event) => {
         const activeElement = document.activeElement.tagName.toLowerCase();
-        if (activeElement === 'input' || activeElement === 'textarea') {
+        const additemActive = document.getElementById('wrapper_paid_invoice_add')
+        console.log(additemActive.classList.contains('show'))
+        if (activeElement === 'input' || activeElement === 'textarea' || additemActive.classList.contains('show') == false) {
+            event.preventDefault();
             return;
         }
 
