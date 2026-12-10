@@ -479,6 +479,88 @@ function modify_price(item_id){
         
 }
 
+document.addEventListener('DOMContentLoaded', () => {
+    let barcodeBuffer = '';
+    let lastKeyTime = Date.now();
+    const barcodeSpeedThreshold = 50;
+
+    document.addEventListener('keydown', (event) => {
+        const activeElement = document.activeElement.tagName.toLowerCase();
+        if (activeElement === 'input' || activeElement === 'textarea') {
+            return;
+        }
+
+        const currentTime = Date.now();
+        if(currentTime - lastKeyTime > barcodeSpeedThreshold) {
+            barcodeBuffer = '';
+        }
+        
+        lastKeyTime = currentTime;
+        if (event.key === "Enter") {
+            if (barcodeBuffer.length >= 3) {
+                event.preventDefault();
+                add_item_barcode(barcodeBuffer);
+            }
+            barcodeBuffer = "";
+        } else if (event.key.length === 1) {
+            barcodeBuffer += event.key;}
+        })    
+})
+
+function add_item_barcode(barcode){
+    data_send = {barcode_number : barcode}
+    async function send_get_data() {
+        try {
+            const response = await fetch('/sale/sale-transaction/scan-barcode/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken') // Embedded directly in a Django template
+                },
+            body: JSON.stringify(data_send)
+            });
+            if (!response.ok) throw new Error('Network response was not ok');
+            const data = await response.json();
+            if (data.message_error) {
+                Swal.fire({
+                    title: "Add Sale Items",
+                    text: data['message_error'],
+                    icon: "error"
+                    });
+            }
+            data.forEach((item)=>{
+                let price = item.price
+                let id = item.id
+                let name = item.name
+                let cost = item.cost
+                let photo = `${media_url}/${item.photo}`
+                let cart = JSON.parse(localStorage.getItem('cart')) || [];
+                const existingItem = cart.find(item => item.item_id === id);
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                cart.push({ item_id: id, name: name, unit_price: price, quantity: 1, photo : photo, cost : cost });
+                }
+                localStorage.setItem('cart', JSON.stringify(cart));
+                const item_cart = document.getElementById('cart_item')
+                item_cart.replaceChildren()
+                cart.forEach((item)=>{
+                    rowHtml_cart_item = `<tr><td><img style="width: 52px; height: 52px;" src='${item.photo}'</td><td>${item.name}</td><td><input id="${item.item_id}" style="width:70px;" type="number" value="${item.unit_price}" onclick="modify_price('${item.item_id}')"></td><td onclick="decrease_item('${item.item_id}')"><svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#000000"><path d="M232-444v-72h496v72H232Z"/></svg></td><td style=" text-align: center;">${item.quantity}</td><td onclick="increase_item('${item.item_id}')"><svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#000000"><path d="M444-444H240v-72h204v-204h72v204h204v72H516v204h-72v-204Z"/></svg></td><td onclick="remove_item('${item.item_id}')"><svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#000000"><path d="M312-144q-29.7 0-50.85-21.15Q240-186.3 240-216v-480h-48v-72h192v-48h192v48h192v72h-48v479.57Q720-186 698.85-165T648-144H312Zm336-552H312v480h336v-480ZM384-288h72v-336h-72v336Zm120 0h72v-336h-72v336ZM312-696v480-480Z"/></svg></td></tr>`
+                    item_cart.insertAdjacentHTML("beforeend", rowHtml_cart_item);
+                })
+                const item_div = document.querySelectorAll('.item-card')
+                const cart_el = document.getElementById('cart_save_item')
+                cart_el.value = JSON.stringify(cart)
+                total()
+                discount_amount()
+                net_total()
+            })        
+        } catch (error) {
+            console.error('Fetch error:', error);}
+        }
+    send_get_data()
+}
+
 const item_div = document.querySelectorAll('.item-card')
 item_div.forEach((item)=>{
     item.addEventListener('click', (e)=>{
