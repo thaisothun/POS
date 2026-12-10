@@ -21,7 +21,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('keydown', (event) => {
         const activeElement = document.activeElement.tagName.toLowerCase();
-        if (activeElement === 'input' || activeElement === 'textarea') {
+        const addCustomerActive = document.getElementById('wrapper_add_customer_sale_transaction')
+        if (activeElement === 'input' || activeElement === 'textarea' || addCustomerActive.classList.contains('show') == true) {
+            event.preventDefault();
             return;
         }
 
