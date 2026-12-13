@@ -487,8 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (event) => {
         const activeElement = document.activeElement.tagName.toLowerCase();
         const additemActive = document.getElementById('wrapper_paid_invoice_add')
-        if (activeElement === 'input' || activeElement === 'textarea' || additemActive.classList.contains('show') == false) {
-            event.preventDefault();
+        if (activeElement === 'input' || activeElement === 'textarea' || addCustomerActive?.classList.contains('show') == true) {
             return;
         }
 

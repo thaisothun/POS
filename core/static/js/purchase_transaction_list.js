@@ -485,8 +485,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const activeElement = document.activeElement.tagName.toLowerCase();
         const additemActive = document.getElementById('wrapper_paid_invoice_add')
         console.log(additemActive.classList.contains('show'))
-        if (activeElement === 'input' || activeElement === 'textarea' || additemActive.classList.contains('show') == false) {
-            event.preventDefault();
+        if (activeElement === 'input' || activeElement === 'textarea' || addCustomerActive?.classList.contains('show') == true) {
             return;
         }
 
