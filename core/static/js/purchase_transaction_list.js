@@ -94,6 +94,12 @@ date_to.addEventListener('change', ()=>{
 
 async function sale_transaction(data) {
     const search = document.getElementById('search_box')
+    search.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+        }
+        });
+    
     if (search.value == ''){
         const status = document.getElementById(data)
         status.classList.toggle('active')
@@ -483,9 +489,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('keydown', (event) => {
         const activeElement = document.activeElement.tagName.toLowerCase();
+        console.log(activeElement)
         const additemActive = document.getElementById('wrapper_paid_invoice_add')
-        console.log(additemActive.classList.contains('show'))
-        if (activeElement === 'input' || activeElement === 'textarea' || addCustomerActive?.classList.contains('show') == true) {
+        if (activeElement == 'input' || activeElement == 'textarea' || additemActive?.classList.contains('show') == false) {
             return;
         }
 

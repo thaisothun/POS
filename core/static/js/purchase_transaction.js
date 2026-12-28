@@ -324,6 +324,11 @@ function clear_cart(){
 }
 
 const search_box = document.getElementById('search_box')
+search_box.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+            }
+            });
 search_box.addEventListener('input', ()=>{
 const class_active = document.querySelectorAll('.active')
 class_active.forEach((item)=>{
