@@ -1197,7 +1197,8 @@ def sale_transaction_list_delete_reject(request, id):
             data = json.load(file)
         if data[sale_transaction.id]['sale_id'] == sale_transaction.id:
             sale_transaction.status = data[sale_transaction.id]['status']
-            sale_transaction.payment_method = data[sale_transaction.id]['payment_method']            
+            sale_transaction.payment_method = data[sale_transaction.id]['payment_method']
+            sale_transaction.save()            
             del data[sale_transaction.id]
         with open(file_path, 'w') as file:
             json.dump(data, file, indent=4)
@@ -3949,6 +3950,9 @@ def user_management_reset_password_user(request, username):
             user = User.objects.get(username=username)
             user.set_password(new_password)
             user.save()
+            user_profile = UserProfile.objects.get(user=user)
+            user_profile.number_attempts = 0
+            user_profile.save()
             message = f'User {username} was successfully reset their password.'
             return JsonResponse({'message_sucess': message}, safe=False)  
         except Exception as e:
